@@ -136,9 +136,7 @@ async def update_category(request, category_id: int, category_update: CategoryUp
     return category
 
 
-@api_router.delete(
-    "/categories/{category_id}", response=MessageOut, tags=["Categories"]
-)
+@api_router.delete("/categories/{category_id}", response=MessageOut, tags=["Categories"])
 async def delete_category(request, category_id: int):
     """Delete a specific category from the system.
 

@@ -14,14 +14,7 @@ class TaskIn(Schema):
 class TaskOut(ModelSchema):
     class Meta:
         model = Task
-        fields = [
-            "id",
-            "title",
-            "description",
-            "completed",
-            "created_at",
-            "updated_at",
-        ]
+        fields = ["id", "title", "description", "completed", "created_at", "updated_at"]
 
 
 class TaskUpdate(Schema):

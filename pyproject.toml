@@ -1,0 +1,19 @@
+[project]
+name = "example-package"
+authors = [{ name = "", email = "" }]
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.ruff]
+line-length = 100
+indent-width = 4
+target-version = "py310"
+
+[tool.ruff.format]
+indent-style = "space"
+skip-magic-trailing-comma = true
+line-ending = "lf"
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false

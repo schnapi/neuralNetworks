@@ -24,18 +24,13 @@ from api.views import api_router
 
 # Create the main API instance
 api = NinjaAPI(
-    title="Django Ninja API",
-    version="1.0.0",
-    description="Django Ninja API with Vue 3 frontend",
+    title="Django Ninja API", version="1.0.0", description="Django Ninja API with Vue 3 frontend"
 )
 
 # Register the API router
 api.add_router("", api_router)
 
-urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("api/", api.urls),
-]
+urlpatterns = [path("admin/", admin.site.urls), path("api/", api.urls)]
 
 # Serve media files in development
 if settings.DEBUG:
