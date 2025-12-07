@@ -1,6 +1,6 @@
 from ninja import Router
 from ninja.pagination import paginate
-from django.shortcuts import get_object_or_404
+from django.shortcuts import aget_object_or_404
 from django.contrib.auth.models import User
 
 from .models import Task, Category
@@ -21,18 +21,25 @@ api_router = Router()
 # Task endpoints
 @api_router.get("/tasks", response=list[TaskOut], tags=["Tasks"])
 @paginate
-def list_tasks(request):
-    """Get all tasks"""
+async def list_tasks(request):
+    """Get all tasks with pagination support.
+
+    Returns a paginated list of all tasks in the system.
+    """
     return Task.objects.all()
 
 
 @api_router.post("/tasks", response=TaskOut, tags=["Tasks"])
-def create_task(request, task_in: TaskIn):
-    """Create a new task"""
-    # For now, we'll use the first user or create one
-    user, _ = User.objects.get_or_create(username="default_user")
+async def create_task(request, task_in: TaskIn):
+    """Create a new task in the system.
 
-    task = Task.objects.create(
+    Creates a task with the provided data and assigns it to a default user.
+    If the default user doesn't exist, it will be created automatically.
+    """
+    # For now, we'll use the first user or create one
+    user, _ = await User.objects.aget_or_create(username="default_user")
+
+    task = await Task.objects.acreate(
         title=task_in.title,
         description=task_in.description,
         completed=task_in.completed,
@@ -42,79 +49,111 @@ def create_task(request, task_in: TaskIn):
 
 
 @api_router.get("/tasks/{task_id}", response=TaskOut, tags=["Tasks"])
-def get_task(request, task_id: int):
-    """Get a specific task"""
-    task = get_object_or_404(Task, id=task_id)
+async def get_task(request, task_id: int):
+    """Get a specific task by its ID.
+
+    Retrieves a single task or returns 404 if not found.
+    """
+    task = await aget_object_or_404(Task, id=task_id)
     return task
 
 
 @api_router.put("/tasks/{task_id}", response=TaskOut, tags=["Tasks"])
-def update_task(request, task_id: int, task_update: TaskUpdate):
-    """Update a specific task"""
-    task = get_object_or_404(Task, id=task_id)
+async def update_task(request, task_id: int, task_update: TaskUpdate):
+    """Update a specific task with provided data.
 
-    for attr, value in task_update.dict(exclude_unset=True).items():
+    Only updates fields that are provided in the request payload.
+    Uses exclude_unset=True to ignore fields not present in the update.
+    """
+    task = await aget_object_or_404(Task, id=task_id)
+
+    # Update only provided fields using model_dump for Pydantic v2 compatibility
+    for attr, value in task_update.model_dump(exclude_unset=True).items():
         setattr(task, attr, value)
 
-    task.save()
+    await task.asave()
     return task
 
 
 @api_router.delete("/tasks/{task_id}", response=MessageOut, tags=["Tasks"])
-def delete_task(request, task_id: int):
-    """Delete a specific task"""
-    task = get_object_or_404(Task, id=task_id)
-    task.delete()
+async def delete_task(request, task_id: int):
+    """Delete a specific task from the system.
+
+    Permanently removes the task and returns a confirmation message.
+    """
+    task = await aget_object_or_404(Task, id=task_id)
+    await task.adelete()
     return {"message": f"Task {task_id} deleted successfully"}
 
 
 # Category endpoints
 @api_router.get("/categories", response=list[CategoryOut], tags=["Categories"])
-def list_categories(request):
-    """Get all categories"""
+@paginate
+async def list_categories(request):
+    """Get all categories with pagination support.
+
+    Returns a paginated list of all categories in the system.
+    """
     return Category.objects.all()
 
 
 @api_router.post("/categories", response=CategoryOut, tags=["Categories"])
-def create_category(request, category_in: CategoryIn):
-    """Create a new category"""
-    category = Category.objects.create(
+async def create_category(request, category_in: CategoryIn):
+    """Create a new category in the system.
+
+    Creates a category with the provided name and optional description.
+    """
+    category = await Category.objects.acreate(
         name=category_in.name, description=category_in.description
     )
     return category
 
 
 @api_router.get("/categories/{category_id}", response=CategoryOut, tags=["Categories"])
-def get_category(request, category_id: int):
-    """Get a specific category"""
-    category = get_object_or_404(Category, id=category_id)
+async def get_category(request, category_id: int):
+    """Get a specific category by its ID.
+
+    Retrieves a single category or returns 404 if not found.
+    """
+    category = await aget_object_or_404(Category, id=category_id)
     return category
 
 
 @api_router.put("/categories/{category_id}", response=CategoryOut, tags=["Categories"])
-def update_category(request, category_id: int, category_update: CategoryUpdate):
-    """Update a specific category"""
-    category = get_object_or_404(Category, id=category_id)
+async def update_category(request, category_id: int, category_update: CategoryUpdate):
+    """Update a specific category with provided data.
 
-    for attr, value in category_update.dict(exclude_unset=True).items():
+    Only updates fields that are provided in the request payload.
+    Uses exclude_unset=True to ignore fields not present in the update.
+    """
+    category = await aget_object_or_404(Category, id=category_id)
+
+    # Update only provided fields using model_dump for Pydantic v2 compatibility
+    for attr, value in category_update.model_dump(exclude_unset=True).items():
         setattr(category, attr, value)
 
-    category.save()
+    await category.asave()
     return category
 
 
 @api_router.delete(
     "/categories/{category_id}", response=MessageOut, tags=["Categories"]
 )
-def delete_category(request, category_id: int):
-    """Delete a specific category"""
-    category = get_object_or_404(Category, id=category_id)
-    category.delete()
+async def delete_category(request, category_id: int):
+    """Delete a specific category from the system.
+
+    Permanently removes the category and returns a confirmation message.
+    """
+    category = await aget_object_or_404(Category, id=category_id)
+    await category.adelete()
     return {"message": f"Category {category_id} deleted successfully"}
 
 
 # Health check endpoint
 @api_router.get("/health", response=MessageOut, tags=["System"])
-def health_check(request):
-    """Health check endpoint"""
+async def health_check(request):
+    """Health check endpoint for system monitoring.
+
+    Returns a simple message confirming the API is running successfully.
+    """
     return {"message": "API is running successfully"}

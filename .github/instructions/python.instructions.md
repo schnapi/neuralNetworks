@@ -29,6 +29,7 @@ applyTo: '**/*.py'
 - Follow the **PEP 8** style guide for Python.
 - Maintain proper indentation (use 4 spaces for each level of indentation).
 - Ensure lines do not exceed 79 characters.
+- For typings prefer list[str] instead of List[str]. Try to avoid importing from typing unless necessary.
 - We use google style docstrings.
 - Do not use type hints in the docstrings, but use them in the function signature.
 - Place function and class docstrings immediately after the `def` or `class` keyword.
