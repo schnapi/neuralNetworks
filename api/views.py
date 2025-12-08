@@ -18,6 +18,7 @@ from .schemas import (
 api_router = Router()
 
 
+# region Task endpoints
 # Task endpoints
 @api_router.get("/tasks", response=list[TaskOut], tags=["Tasks"])
 @paginate
@@ -86,6 +87,10 @@ async def delete_task(request, task_id: int):
     return {"message": f"Task {task_id} deleted successfully"}
 
 
+# endregion
+
+
+# region Category endpoints
 # Category endpoints
 @api_router.get("/categories", response=list[CategoryOut], tags=["Categories"])
 @paginate
@@ -145,6 +150,9 @@ async def delete_category(request, category_id: int):
     category = await aget_object_or_404(Category, id=category_id)
     await category.adelete()
     return {"message": f"Category {category_id} deleted successfully"}
+
+
+# endregion
 
 
 # Health check endpoint
