@@ -35,6 +35,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
 # Application definition
 
 INSTALLED_APPS = [
+    # "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -43,7 +44,12 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "corsheaders",
     "api",
+    "background_task",
+    # "channels",
 ]
+if os.getenv("DJANGO_WEBSOCKETS", "0") == "1":
+    INSTALLED_APPS.insert(0, "daphne")
+    INSTALLED_APPS.append("channels")
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -141,3 +147,6 @@ CORS_ALLOW_CREDENTIALS = True
 # Django Ninja settings
 NINJA_PAGINATION_CLASS = "ninja.pagination.LimitOffsetPagination"
 NINJA_PAGINATION_PER_PAGE = 20
+
+CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+# For production, consider using RedisChannelLayer or RabbitmqChannelLayer

@@ -1,8 +1,7 @@
 // frontend/src/router/index.ts
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import Home from '../views/Home.vue';
-import Tasks from '../views/Tasks.vue';
-import Categories from '../views/Categories.vue';
+import NeuralNetwork from '../views/NeuralNetwork.vue';
 
 /**
  * Application routes configuration
@@ -14,14 +13,9 @@ const routes: RouteRecordRaw[] = [
     component: Home
   },
   {
-    path: '/tasks',
-    name: 'tasks',
-    component: Tasks
-  },
-  {
-    path: '/categories',
-    name: 'categories',
-    component: Categories
+    path: '/neural-networks',
+    name: 'neural-networks',
+    component: NeuralNetwork
   }
 ];
 

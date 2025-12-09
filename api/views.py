@@ -1,16 +1,20 @@
+from datetime import datetime
 from ninja import Router
 from ninja.pagination import paginate
 from django.shortcuts import aget_object_or_404
 from django.contrib.auth.models import User
+from asgiref.sync import sync_to_async
 
-from .models import Task, Category
+from api.tasks import start_nn_training
+
+from .models import NeuralNetwork, TrainingSession
 from .schemas import (
-    TaskIn,
-    TaskOut,
-    TaskUpdate,
-    CategoryIn,
-    CategoryOut,
-    CategoryUpdate,
+    NeuralNetworkIn,
+    NeuralNetworkOut,
+    NeuralNetworkUpdate,
+    TrainingSessionOut,
+    TrainingStartRequest,
+    TrainingStopRequest,
     MessageOut,
 )
 
@@ -18,148 +22,184 @@ from .schemas import (
 api_router = Router()
 
 
-# region Task endpoints
-# Task endpoints
-@api_router.get("/tasks", response=list[TaskOut], tags=["Tasks"])
-@paginate
-async def list_tasks(request):
-    """Get all tasks with pagination support.
+# region Neural Network endpoints
+@api_router.get("/neural-networks", response=list[NeuralNetworkOut], tags=["Neural Networks"])
+async def list_neural_networks(request):
+    """Get all neural networks with pagination support.
 
-    Returns a paginated list of all tasks in the system.
+    Returns a paginated list of all neural networks in the system.
     """
-    return Task.objects.all()
+    return [nn async for nn in NeuralNetwork.objects.all()]
 
 
-@api_router.post("/tasks", response=TaskOut, tags=["Tasks"])
-async def create_task(request, task_in: TaskIn):
-    """Create a new task in the system.
+@api_router.post("/neural-networks", response=NeuralNetworkOut, tags=["Neural Networks"])
+async def create_neural_network(request, network_in: NeuralNetworkIn):
+    """Create a new neural network configuration.
 
-    Creates a task with the provided data and assigns it to a default user.
-    If the default user doesn't exist, it will be created automatically.
+    Creates a neural network with the provided architecture and hyperparameters.
+    The network will be in draft status initially.
     """
-    # For now, we'll use the first user or create one
+    # Get or create default user
     user, _ = await User.objects.aget_or_create(username="default_user")
 
-    task = await Task.objects.acreate(
-        title=task_in.title,
-        description=task_in.description,
-        completed=task_in.completed,
+    network = await NeuralNetwork.objects.acreate(
+        name=network_in.name,
+        description=network_in.description,
+        architecture=network_in.architecture,
+        layers_config=[layer.dict() for layer in network_in.layers_config],
+        hyperparameters=network_in.hyperparameters.dict(),
+        total_epochs=network_in.total_epochs,
         created_by=user,
     )
-    return task
+    return network
 
 
-@api_router.get("/tasks/{task_id}", response=TaskOut, tags=["Tasks"])
-async def get_task(request, task_id: int):
-    """Get a specific task by its ID.
+@api_router.get(
+    "/neural-networks/{network_id}", response=NeuralNetworkOut, tags=["Neural Networks"]
+)
+async def get_neural_network(request, network_id: int):
+    """Get a specific neural network by ID.
 
-    Retrieves a single task or returns 404 if not found.
+    Returns detailed information about a neural network including its
+    configuration, training status, and performance metrics.
     """
-    task = await aget_object_or_404(Task, id=task_id)
-    return task
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
+    return network
 
 
-@api_router.put("/tasks/{task_id}", response=TaskOut, tags=["Tasks"])
-async def update_task(request, task_id: int, task_update: TaskUpdate):
-    """Update a specific task with provided data.
+@api_router.put(
+    "/neural-networks/{network_id}", response=NeuralNetworkOut, tags=["Neural Networks"]
+)
+async def update_neural_network(request, network_id: int, network_update: NeuralNetworkUpdate):
+    """Update a neural network configuration.
 
-    Only updates fields that are provided in the request payload.
-    Uses exclude_unset=True to ignore fields not present in the update.
+    Updates the neural network configuration. Note that some changes
+    may require retraining the network.
     """
-    task = await aget_object_or_404(Task, id=task_id)
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
 
-    # Update only provided fields using model_dump for Pydantic v2 compatibility
-    for attr, value in task_update.model_dump(exclude_unset=True).items():
-        setattr(task, attr, value)
+    update_data = network_update.dict(exclude_unset=True)
 
-    await task.asave()
-    return task
+    # Convert layers_config to dict format if provided
+    if "layers_config" in update_data and update_data["layers_config"]:
+        update_data["layers_config"] = [layer.dict() for layer in update_data["layers_config"]]
+
+    # Convert hyperparameters to dict format if provided
+    if "hyperparameters" in update_data and update_data["hyperparameters"]:
+        update_data["hyperparameters"] = update_data["hyperparameters"].dict()
+
+    for field, value in update_data.items():
+        setattr(network, field, value)
+
+    await network.asave()
+    return network
 
 
-@api_router.delete("/tasks/{task_id}", response=MessageOut, tags=["Tasks"])
-async def delete_task(request, task_id: int):
-    """Delete a specific task from the system.
+@api_router.delete("/neural-networks/{network_id}", response=MessageOut, tags=["Neural Networks"])
+async def delete_neural_network(request, network_id: int):
+    """Delete a neural network and all its training sessions.
 
-    Permanently removes the task and returns a confirmation message.
+    Permanently removes the neural network and all associated training data.
+    This action cannot be undone.
     """
-    task = await aget_object_or_404(Task, id=task_id)
-    await task.adelete()
-    return {"message": f"Task {task_id} deleted successfully"}
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
+    await network.adelete()
+    return {"message": "Neural network deleted successfully"}
 
 
-# endregion
+@api_router.post(
+    "/neural-networks/{network_id}/train", response=MessageOut, tags=["Neural Networks"]
+)
+async def start_training(request, network_id: int, training_request: TrainingStartRequest):
+    """Start training a neural network.
+
+    Initiates the training process for the specified neural network.
+    The network status will be updated to 'training' during the process.
+    """
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
+    if network.status == "training":
+        return {"message": "Neural network is already training"}
+    # Update network status and training start time
+    network.status = "training"
+    network.training_started_at = datetime.now()
+    await network.asave()
+    # batch_size = network.hyperparameters.get("batch_size", 32)
+    # metrics = network.hyperparameters.get("metrics", ["accuracy"])
+
+    await sync_to_async(start_nn_training)(network_id=network.id)
+    return MessageOut(message=f"Training started for neural network '{network.name}'")
 
 
-# region Category endpoints
-# Category endpoints
-@api_router.get("/categories", response=list[CategoryOut], tags=["Categories"])
+@api_router.post(
+    "/neural-networks/{network_id}/stop", response=MessageOut, tags=["Neural Networks"]
+)
+async def stop_training(request, network_id: int, stop_request: TrainingStopRequest):
+    """Stop training a neural network.
+
+    Stops the current training process and optionally saves the current state.
+    The network status will be updated accordingly.
+    """
+    from datetime import datetime
+
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
+
+    if network.status != "training":
+        return {"message": "Neural network is not currently training"}
+
+    # Update network status
+    network.status = "draft" if stop_request.save_current_state else "failed"
+    network.training_completed_at = datetime.now()
+    await network.asave()
+
+    return {"message": f"Training stopped for neural network '{network.name}'"}
+
+
+@api_router.get(
+    "/neural-networks/{network_id}/training-sessions",
+    response=list[TrainingSessionOut],
+    tags=["Neural Networks"],
+)
 @paginate
-async def list_categories(request):
-    """Get all categories with pagination support.
+async def get_training_sessions(request, network_id: int):
+    """Get training sessions for a specific neural network.
 
-    Returns a paginated list of all categories in the system.
+    Returns a paginated list of training sessions (epochs) for the specified
+    neural network, including metrics like loss and accuracy.
     """
-    return Category.objects.all()
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
+    return TrainingSession.objects.filter(neural_network=network)
 
 
-@api_router.post("/categories", response=CategoryOut, tags=["Categories"])
-async def create_category(request, category_in: CategoryIn):
-    """Create a new category in the system.
+@api_router.post(
+    "/neural-networks/{network_id}/validate", response=MessageOut, tags=["Neural Networks"]
+)
+async def validate_network(request, network_id: int):
+    """Validate a trained neural network on test data.
 
-    Creates a category with the provided name and optional description.
+    Runs validation on the specified neural network using test data
+    and updates the validation metrics.
     """
-    category = await Category.objects.acreate(
-        name=category_in.name, description=category_in.description
-    )
-    return category
+    network = await aget_object_or_404(NeuralNetwork, id=network_id)
 
+    if network.status != "completed":
+        return {"message": "Neural network must be trained before validation"}
 
-@api_router.get("/categories/{category_id}", response=CategoryOut, tags=["Categories"])
-async def get_category(request, category_id: int):
-    """Get a specific category by its ID.
-
-    Retrieves a single category or returns 404 if not found.
-    """
-    category = await aget_object_or_404(Category, id=category_id)
-    return category
-
-
-@api_router.put("/categories/{category_id}", response=CategoryOut, tags=["Categories"])
-async def update_category(request, category_id: int, category_update: CategoryUpdate):
-    """Update a specific category with provided data.
-
-    Only updates fields that are provided in the request payload.
-    Uses exclude_unset=True to ignore fields not present in the update.
-    """
-    category = await aget_object_or_404(Category, id=category_id)
-
-    # Update only provided fields using model_dump for Pydantic v2 compatibility
-    for attr, value in category_update.model_dump(exclude_unset=True).items():
-        setattr(category, attr, value)
-
-    await category.asave()
-    return category
-
-
-@api_router.delete("/categories/{category_id}", response=MessageOut, tags=["Categories"])
-async def delete_category(request, category_id: int):
-    """Delete a specific category from the system.
-
-    Permanently removes the category and returns a confirmation message.
-    """
-    category = await aget_object_or_404(Category, id=category_id)
-    await category.adelete()
-    return {"message": f"Category {category_id} deleted successfully"}
+    # Here you would implement the actual validation logic
+    # For now, we'll just return a success message
+    return {"message": f"Validation started for neural network '{network.name}'"}
 
 
 # endregion
 
 
-# Health check endpoint
-@api_router.get("/health", response=MessageOut, tags=["System"])
-async def health_check(request):
-    """Health check endpoint for system monitoring.
+@api_router.get("/homes-sales/")
+def get_sales_data(
+    request, start_date: str | None = None, end_date: str | None = None, period: str = "monthly"
+):
+    import pandas as pd
 
-    Returns a simple message confirming the API is running successfully.
-    """
-    return {"message": "API is running successfully"}
+    data = pd.read_csv("neural_networks/sales.csv")
+    data_dict = dict()
+    for column in data:
+        data_dict[column] = data[column].tolist()
+    return {"data": data_dict}

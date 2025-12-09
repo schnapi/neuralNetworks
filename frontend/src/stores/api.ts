@@ -1,5 +1,7 @@
 // frontend/src/stores/api.ts
+import { DEBUG } from '@/config/constants';
 import axios, { type AxiosRequestConfig, type AxiosError } from 'axios';
+import { requestLogger, responseLogger } from 'axios-logger';
 
 /**
  * Axios instance configured for API communication with Django backend
@@ -13,6 +15,12 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+if (DEBUG) {
+  // Apply the third-party interceptors to your API instance
+  api.interceptors.request.use(requestLogger);
+  api.interceptors.response.use(responseLogger);
+}
 
 /**
  * Request interceptor to add authentication token if available

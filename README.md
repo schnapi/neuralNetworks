@@ -2,39 +2,21 @@
 
 A full-stack application using Django Ninja for the backend API and Vue 3 with Vite for the frontend.
 
-## Project Structure
-
-```
-.
-├── api/                    # Django app for API endpoints
-│   ├── models.py          # Database models
-│   ├── schemas.py         # Pydantic schemas for API
-│   ├── views.py           # API views and endpoints
-│   └── admin.py           # Django admin configuration
-├── core/                  # Django project settings
-│   ├── settings.py        # Django settings
-│   ├── urls.py           # URL configuration
-│   ├── wsgi.py           # WSGI configuration
-│   └── asgi.py           # ASGI configuration
-├── frontend/              # Vue 3 frontend
-│   ├── src/
-│   │   ├── views/        # Vue components/pages
-│   │   ├── stores/       # Pinia stores
-│   │   ├── router/       # Vue Router configuration
-│   │   └── App.vue       # Main Vue component
-│   ├── package.json      # NPM dependencies
-│   └── vite.config.js    # Vite configuration
-└── requirements.txt       # Python dependencies
-```
-
+![alt text](image.png)
+![alt text](image-1.png)
+![alt text](image-2.png)
 ## Features
 
 - **Backend (Django Ninja)**:
   - RESTful API with automatic OpenAPI documentation
   - Pydantic schemas for request/response validation
   - CORS configuration for frontend integration
-  - Sample Task and Category models
-  - Django admin interface
+  - Neural Network model that can be trained with pytorch
+  - Websockets for live training progress of neural networks
+  - Database simple SQLite
+  - For task execution django-background-tasks instead of celery
+  - TODO docker image
+
 
 - **Frontend (Vue 3 + Vite)**:
   - Modern Vue 3 with Composition API

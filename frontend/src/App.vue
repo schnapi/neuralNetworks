@@ -2,8 +2,7 @@
   <div id="app">
     <nav>
       <router-link to="/">Home</router-link> |
-      <router-link to="/tasks">Tasks</router-link> |
-      <router-link to="/categories">Categories</router-link>
+      <router-link to="/neural-networks">Neural networks</router-link> |
     </nav>
     <router-view />
   </div>
