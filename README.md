@@ -32,22 +32,6 @@ A full-stack application using Django Ninja for the backend API and Vue 3 with V
 
 The frontend will be available at: http://localhost:3000/
 
-## API Endpoints
-
-- **Health Check**: `GET /api/health`
-- **Tasks**:
-  - `GET /api/tasks` - List all tasks
-  - `POST /api/tasks` - Create new task
-  - `GET /api/tasks/{id}` - Get specific task
-  - `PUT /api/tasks/{id}` - Update task
-  - `DELETE /api/tasks/{id}` - Delete task
-- **Categories**:
-  - `GET /api/categories` - List all categories
-  - `POST /api/categories` - Create new category
-  - `GET /api/categories/{id}` - Get specific category
-  - `PUT /api/categories/{id}` - Update category
-  - `DELETE /api/categories/{id}` - Delete category
-
 ## API Documentation
 
 Once the Django server is running, visit:
@@ -59,14 +43,13 @@ Once the Django server is running, visit:
 ### Backend Development
 - Models are in `api/models.py`
 - API schemas are in `api/schemas.py`
-- API endpoints are in `api/views.py`
 - Django settings are in `core/settings.py`
 
 ### Frontend Development
 - Vue components are in `frontend/src/views/`
 - Pinia stores are in `frontend/src/stores/`
 - Routing is configured in `frontend/src/router/`
-- API service is in `frontend/src/stores/api.js`
+- API service is in `frontend/src/stores/api.ts`
 
 ## Production Deployment
 
@@ -82,14 +65,6 @@ Once the Django server is running, visit:
 - API Docs: http://localhost:8000/api/docs
 - Frontend: http://localhost:3000/
 - Admin: http://localhost:8000/admin/ (after creating superuser)
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run tests
-5. Submit a pull request
 
 ## License
 
