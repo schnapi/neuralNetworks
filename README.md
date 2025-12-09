@@ -27,60 +27,10 @@ A full-stack application using Django Ninja for the backend API and Vue 3 with V
 
 ## Setup Instructions
 
-### Backend Setup
+- run setup.bat
+- in vscode navigate run and debug and run "Launch Full Stack (Django Uvicorn + Vite)"
 
-1. Create and activate a virtual environment:
-   ```cmd
-   python -m venv venv
-   venv\\Scripts\\activate
-   ```
-
-2. Install Python dependencies:
-   ```cmd
-   pip install -r requirements.txt
-   ```
-
-3. Create environment file:
-   ```cmd
-   copy .env.example .env
-   ```
-
-4. Run migrations:
-   ```cmd
-   python manage.py makemigrations
-   python manage.py migrate
-   ```
-
-5. Create superuser (optional):
-   ```cmd
-   python manage.py createsuperuser
-   ```
-
-6. Run Django development server:
-   ```cmd
-   python manage.py runserver
-   ```
-
-The API will be available at: http://localhost:8000/api/
-
-### Frontend Setup
-
-1. Navigate to frontend directory:
-   ```cmd
-   cd frontend
-   ```
-
-2. Install Node.js dependencies:
-   ```cmd
-   npm install
-   ```
-
-3. Run Vite development server:
-   ```cmd
-   npm run dev
-   ```
-
-The frontend will be available at: http://localhost:5173/
+The frontend will be available at: http://localhost:3000/
 
 ## API Endpoints
 
@@ -130,7 +80,7 @@ Once the Django server is running, visit:
 ## Access Points
 - API: http://localhost:8000/api/
 - API Docs: http://localhost:8000/api/docs
-- Frontend: http://localhost:5173/
+- Frontend: http://localhost:3000/
 - Admin: http://localhost:8000/admin/ (after creating superuser)
 
 ## Contributing

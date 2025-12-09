@@ -38,7 +38,7 @@ echo 1. Backend: python manage.py runserver
 echo 2. Frontend: cd frontend && npm run dev
 echo.
 echo API will be available at: http://localhost:8000/api/
-echo Frontend will be available at: http://localhost:5173/
+echo Frontend will be available at: http://localhost:3000/
 echo API docs will be available at: http://localhost:8000/api/docs
 
 pause

@@ -37,7 +37,7 @@
             "justMyCode": true
         },
         // -----------------------------------------------------------------
-        // 2. NODE/VITE: FRONTEND DEV SERVER (Port 5173 - standard Vite port)
+        // 2. NODE/VITE: FRONTEND DEV SERVER (Port 3000 - standard Vite port)
         // This configuration runs the 'npm run dev' command for the Vue/Vite frontend.
         // -----------------------------------------------------------------
         {
