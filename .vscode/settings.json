@@ -1,0 +1,31 @@
+{
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportGeneralTypeIssues": "none" // Disable Pylance's general type checker if Ruff handles most style issues
+    },
+    "python.testing.pytestEnabled": true,
+    // "python.analysis.completeFunctionParens": true,
+    // "python.analysis.stubPath": "tests/typings",
+    "ruff.enable": true,
+    "ruff.fixAll": true,
+    "ruff.configurationPreference": "filesystemFirst",
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true
+    },
+    "terminal.integrated.cwd": "${workspaceFolder}", 
+    "editor.tabSize": 4,
+    "files.eol": "\n",
+    "files.associations": {
+        "**/templates/**/*.html": "django-html",
+        "**/templates/**/*": "html",
+        "**/requirements{/**,*}.{txt,in}": "pip-requirements"
+    },
+    
+    "autoDocstring.quoteStyle": "'''",
+    "autoDocstring.docstringFormat": "google-notypes",
+    
+    "[vue]": {
+        "editor.defaultFormatter": "Vue.volar"
+    },
+}

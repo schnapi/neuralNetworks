@@ -1,0 +1,121 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        // -----------------------------------------------------------------
+        // 1. PYTHON: DJANGO BACKEND SERVER (Port 8000)
+        // This configuration starts the Django development server and attaches the Python debugger.
+        // -----------------------------------------------------------------
+        {
+            "name": "Launch Django Backend",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "runserver",
+                // You can specify a port if needed, otherwise it defaults to 8000
+                // "8000" 
+            ],
+            // Important: This sets the directory where manage.py is run
+            "cwd": "${workspaceFolder}",
+            "django": true,
+            "justMyCode": true,
+            "stopOnEntry": false
+        },
+        {
+            "name": "Debug Django (via Uvicorn)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn", 
+            "args": [
+                "core.asgi:application", // Points to your ASGI app
+                "--reload",                 // Enable hot reload for development
+                "--host", "127.0.0.1",
+                "--port", "8000"
+            ],
+            "cwd": "${workspaceFolder}",
+            "django": true, // Essential: enables Django-specific debugger features
+            "justMyCode": true
+        },
+        // -----------------------------------------------------------------
+        // 2. NODE/VITE: FRONTEND DEV SERVER (Port 5173 - standard Vite port)
+        // This configuration runs the 'npm run dev' command for the Vue/Vite frontend.
+        // -----------------------------------------------------------------
+        {
+            "name": "Launch Vite Frontend (npm run dev)",
+            "type": "node",
+            "request": "launch",
+            // The command to run the dev server
+            "runtimeExecutable": "npm",
+            "runtimeArgs": [
+                "run",
+                "dev"
+            ],
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            // Important: This sets the directory where package.json lives
+            "cwd": "${workspaceFolder}/frontend",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Start background_task worker",
+            "command": "python manage.py process_tasks",
+            "type": "node-terminal",
+            "request": "launch",
+            "presentation": {
+                "hidden": true,
+            }
+        },
+        {
+            "name": "Start Celery",
+            "command": "celery -A celery_tasks worker -l INFO --pool=eventlet --concurrency=50 -f ../logs/celery.log",
+            "type": "node-terminal",
+            "request": "launch",
+            "presentation": {
+                "hidden": true,
+            },
+            "env": {
+                "DEBUG_DJANGO": "1"
+            },
+        },
+        {
+            "name": "Start Celery beat",
+            "command": "celery -A celery_tasks beat -l INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler -f ../logs/celeryBeat.log",
+            "type": "node-terminal",
+            "request": "launch",
+            "presentation": {
+                "hidden": true,
+            }
+        },
+        {
+            "name": "Start Websockets",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "run_daphne.py",
+            "cwd": "${workspaceFolder}/websockets",
+            "console": "externalTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "justMyCode": false,
+            "subProcess": true,
+            // "presentation": {
+            //     "hidden": true,
+            // }
+            "env": {
+                "DEBUG_DJANGO": "1"
+            },
+        },
+    ],
+
+    "compounds": [
+        {
+            "name": "Launch Full Stack (Django Uvicorn + Vite)",
+            "configurations": [
+                "Start background_task worker",
+                "Debug Django (via Uvicorn)",
+                "Launch Vite Frontend (npm run dev)",
+                "Start Websockets"
+            ],
+            "stopAll": true
+        }
+    ]
+}

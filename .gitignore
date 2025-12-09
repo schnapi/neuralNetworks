@@ -138,7 +138,6 @@ frontend/.env.test.local
 frontend/.env.production.local
 
 # IDE
-.vscode/
 .idea/
 *.swp
 *.swo
